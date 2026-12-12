@@ -1,0 +1,54 @@
+name: Package Exam Simulator
+
+on: workflow_dispatch
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Windows x64
+            os: windows-2025
+            script: dist:win
+            artifact: release/Exam Simulator Setup.exe
+          - name: macOS Apple Silicon
+            os: macos-15
+            script: dist
+            artifact: release/*.dmg
+          - name: macOS Intel
+            os: macos-15-intel
+            script: dist
+            artifact: release/*.dmg
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run ${{ matrix.script }}
+      - name: Verify macOS bundle and disk image
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          app=$(find release -name 'Exam Simulator.app' -type d -prune -print -quit)
+          test -x "$app/Contents/Resources/ocr-helper"
+          lipo -verify_arch "$(uname -m)" "$app/Contents/Resources/ocr-helper"
+          codesign --verify --deep --strict "$app"
+          hdiutil verify release/*.dmg
+      - uses: actions/upload-artifact@v6
+        with:
+          name: Exam Simulator ${{ matrix.name }}
+          path: ${{ matrix.artifact }}
+          if-no-files-found: error
+          compression-level: 0
