@@ -6,6 +6,10 @@ This project is **not affiliated with, endorsed by, or a reproduction of** the N
 
 ---
 
+## Install and get started
+
+The [beginner’s guide](GETTING_STARTED.md) walks you through downloading the installer, opening Exam Simulator on Windows or Mac, and taking your first practice exam.
+
 ## Build an installer
 
 Use Node.js 24 on the platform you want to package. Run `npm ci`, `npm run typecheck`, and `npm test` from the project folder before building.
