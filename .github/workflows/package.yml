@@ -43,7 +43,7 @@ jobs:
         run: |
           app=$(find release -name 'Exam Simulator.app' -type d -prune -print -quit)
           test -x "$app/Contents/Resources/ocr-helper"
-          lipo -verify_arch "$(uname -m)" "$app/Contents/Resources/ocr-helper"
+          lipo "$app/Contents/Resources/ocr-helper" -verify_arch "$(uname -m)"
           codesign --verify --deep --strict "$app"
           hdiutil verify release/*.dmg
       - uses: actions/upload-artifact@v6
